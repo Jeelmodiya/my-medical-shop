@@ -6,30 +6,30 @@
 <title>My Medical Shop — Pharmacy Billing App</title>
 <meta name="description" content="A working pharmacy billing app by Jeel Modiya: medicine catalogue, stock, customer billing and invoice." />
 <style>
-  *{box-sizing:border-box} body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#07141f;color:#eef6f8}
+  *{box-sizing:border-box} body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f7f8;color:#14232e}
   header{padding:28px 20px 10px;max-width:1180px;margin:auto}
   .eyebrow{color:#2dd4bf;font-weight:800;letter-spacing:.14em;font-size:12px}
-  h1{margin:6px 0;font-size:clamp(38px,7vw,64px)} h1 span{color:#f5c542}
-  .sub{color:#b9cbd4;max-width:720px;line-height:1.55}
+  h1{margin:6px 0;font-size:clamp(38px,7vw,64px)} h1 span{color:#0d9488}
+  .sub{color:#4c6472;max-width:720px;line-height:1.55}
   main{max-width:1180px;margin:auto;padding:16px 20px 44px;display:grid;grid-template-columns:1.25fr .9fr;gap:18px}
   @media(max-width:860px){main{grid-template-columns:1fr}}
-  .card{background:#0b1e2c;border:1px solid #1c3a4d;border-radius:18px;padding:18px}
+  .card{background:#ffffff;border:1px solid #dbe5ea;box-shadow:0 8px 24px rgba(20,60,80,.07);border-radius:18px;padding:18px}
   h2{margin:0 0 14px;font-size:20px}
-  input,select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #2a4a5f;background:#07141f;color:#fff;margin:5px 0 10px}
-  label{font-size:13px;color:#b9cbd4;font-weight:700}
+  input,select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #cbd9e0;background:#ffffff;color:#14232e;margin:5px 0 10px}
+  label{font-size:13px;color:#4c6472;font-weight:700}
   button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;font-weight:800;background:#2dd4bf;color:#04211d}
-  button.ghost{background:transparent;color:#eef6f8;border:1px solid #2a4a5f}
+  button.ghost{background:#ffffff;color:#14232e;border:1px solid #cbd9e0}
   .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
-  .stat{background:#0b1e2c;border:1px solid #1c3a4d;border-radius:14px;padding:14px;text-align:center}
-  .stat b{font-size:26px;display:block;color:#f5c542}.stat span{font-size:12px;color:#b9cbd4}
-  table{width:100%;border-collapse:collapse;font-size:14px} th,td{text-align:left;padding:9px 6px;border-bottom:1px solid #173244}
-  th{color:#8fb2c2;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+  .stat{background:#ffffff;border:1px solid #dbe5ea;box-shadow:0 8px 24px rgba(20,60,80,.07);border-radius:14px;padding:14px;text-align:center}
+  .stat b{font-size:26px;display:block;color:#0d9488}.stat span{font-size:12px;color:#4c6472}
+  table{width:100%;border-collapse:collapse;font-size:14px} th,td{text-align:left;padding:9px 6px;border-bottom:1px solid #e3ecf0}
+  th{color:#5c7a89;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
   .low{color:#fda4af;font-weight:800}.ok{color:#5eead4;font-weight:800}
   .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
-  .total{font-size:18px;line-height:1.8}.total b{color:#f5c542}
-  .invoice{background:#fff;color:#111;border-radius:14px;padding:18px;margin-top:14px;display:none}
+  .total{font-size:18px;line-height:1.8}.total b{color:#0d9488}
+  .invoice{background:#f8fbfc;color:#111;border:1px solid #dbe5ea;border-radius:14px;padding:18px;margin-top:14px;display:none}
   .invoice table th{color:#555}.invoice table td{border-bottom:1px solid #ddd}
-  .note{color:#8fb2c2;font-size:13px;line-height:1.5}
+  .note{color:#5c7a89;font-size:13px;line-height:1.5}
   a{color:#2dd4bf}
 </style>
 </head>
