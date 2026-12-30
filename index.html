@@ -38,9 +38,24 @@
   .note{color:#5c7a89;font-size:13px;line-height:1.5} a{color:#0d9488}
   .pill{display:inline-block;background:#e6f6f3;color:#0d9488;font-weight:800;border-radius:999px;padding:3px 10px;font-size:12px}
   @media(max-width:860px){.app{grid-template-columns:1fr}aside{position:static;height:auto}nav{grid-template-columns:repeat(3,1fr)}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}main{padding:16px}}
+  .login{position:fixed;inset:0;background:#eef3f5;display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+  .login-card{background:#fff;border:1px solid #dbe5ea;border-radius:20px;padding:30px;max-width:420px;width:100%;box-shadow:0 18px 44px rgba(20,60,80,.14)}
+  .login-card h1{font-size:28px}.login-card h1 span{color:#0d9488}
 </style>
 </head>
 <body>
+<div class="login" id="login">
+  <div class="login-card">
+    <div class="logo">My Medical <span>Shop</span><small>PHARMACY BILLING</small></div>
+    <h1 style="margin-top:18px">Admin <span>Login</span></h1>
+    <p class="sub">Medical Store Management System</p>
+    <label>Username</label><input id="login-user" placeholder="admin" />
+    <label>Password</label><input id="login-pass" type="password" placeholder="Password" />
+    <button class="btn" style="width:100%" onclick="doLogin()">Login</button>
+    <p class="note">Demo login — Admin: <b>admin / admin</b> · Pharmacist: <b>pharmacist / pharma</b></p>
+    <p class="note" id="login-msg" style="color:#e11d48"></p>
+  </div>
+</div>
 <div class="app">
   <aside>
     <div class="logo">My Medical <span>Shop</span><small>PHARMACY BILLING</small></div>
@@ -49,7 +64,13 @@
       <button data-view="medicines" onclick="showView('medicines',this)">＋ Add Medicine</button>
       <button data-view="billing" onclick="showView('billing',this)">🧾 New Bill</button>
       <button data-view="bills" onclick="showView('bills',this)">▤ Bills</button>
+      <button data-view="customers" onclick="showView('customers',this)">👥 Customers</button>
+      <button data-view="suppliers" onclick="showView('suppliers',this)">🚚 Suppliers</button>
+      <button data-view="employees" onclick="showView('employees',this)">🧑‍⚕️ Employees</button>
+      <button data-view="purchases" onclick="showView('purchases',this)">🛒 Purchases</button>
+      <button data-view="reports" onclick="showView('reports',this)">📊 Reports</button>
       <button data-view="settings" onclick="showView('settings',this)">⚙ Settings</button>
+      <button onclick="logout()">⏻ Logout</button>
     </nav>
     <p class="side-note">Built by Jeel Modiya.<br/>Sample data for demo. Your changes save in this browser.</p>
   </aside>
@@ -114,6 +135,47 @@
       <div class="card"><table><thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Items</th><th>Total</th></tr></thead><tbody id="all-bills"></tbody></table></div>
     </section>
 
+
+    <section class="view" id="view-customers">
+      <div class="topbar"><div><h1>Customers</h1><p class="sub">Customer details for billing.</p></div></div>
+      <div class="card"><table><thead><tr><th>Name</th><th>Phone</th><th>City</th><th></th></tr></thead><tbody id="customers-list"></tbody></table></div>
+      <div class="card"><h2>Add customer</h2><div class="row"><div><label>Name</label><input id="cust-name"/></div><div><label>Phone</label><input id="cust-phone"/></div><div><label>City</label><input id="cust-city" value="Dubai"/></div></div>
+      <button class="btn" onclick="addRecord('customers')">＋ Add customer</button></div>
+    </section>
+    <section class="view" id="view-suppliers">
+      <div class="topbar"><div><h1>Suppliers</h1><p class="sub">Medicine suppliers and contacts.</p></div></div>
+      <div class="card"><table><thead><tr><th>Name</th><th>Phone</th><th>City</th><th></th></tr></thead><tbody id="suppliers-list"></tbody></table></div>
+      <div class="card"><h2>Add supplier</h2><div class="row"><div><label>Name</label><input id="supp-name"/></div><div><label>Phone</label><input id="supp-phone"/></div><div><label>City</label><input id="supp-city" value="Dubai"/></div></div>
+      <button class="btn" onclick="addRecord('suppliers')">＋ Add supplier</button></div>
+    </section>
+    <section class="view" id="view-employees">
+      <div class="topbar"><div><h1>Employees</h1><p class="sub">Staff working in the store.</p></div></div>
+      <div class="card"><table><thead><tr><th>Name</th><th>Role</th><th>Phone</th><th></th></tr></thead><tbody id="employees-list"></tbody></table></div>
+      <div class="card"><h2>Add employee</h2><div class="row"><div><label>Name</label><input id="emp-name"/></div><div><label>Role</label><input id="emp-role" placeholder="Pharmacist"/></div><div><label>Phone</label><input id="emp-phone"/></div></div>
+      <button class="btn" onclick="addRecord('employees')">＋ Add employee</button></div>
+    </section>
+    <section class="view" id="view-purchases">
+      <div class="topbar"><div><h1>Purchases</h1><p class="sub">Buy stock from suppliers — stock updates automatically.</p></div></div>
+      <div class="card"><h2>New purchase</h2><div class="row"><div><label>Medicine</label><select id="pur-med"></select></div>
+      <div><label>Supplier</label><select id="pur-supp"></select></div>
+      <div><label>Quantity</label><input id="pur-qty" type="number" min="1" value="10"/></div></div>
+      <button class="btn" onclick="addPurchase()">＋ Add purchase</button></div>
+      <div class="card"><h2>Purchase history</h2><table><thead><tr><th>Date</th><th>Medicine</th><th>Supplier</th><th>Qty</th></tr></thead><tbody id="purchases-list"></tbody></table></div>
+    </section>
+    <section class="view" id="view-reports">
+      <div class="topbar"><div><h1>Reports</h1><p class="sub">Stock, sales and expiry reports.</p></div></div>
+      <div class="stats">
+        <div class="stat"><b id="r-sales">AED 0</b><span>Total sales</span></div>
+        <div class="stat"><b id="r-bills">0</b><span>Total bills</span></div>
+        <div class="stat"><b id="r-stockvalue">AED 0</b><span>Stock value</span></div>
+        <div class="stat"><b id="r-low">0</b><span>Low stock items</span></div>
+      </div>
+      <div class="grid">
+        <div class="card"><h2>Stock report</h2><table><thead><tr><th>Medicine</th><th>Stock</th><th>Value</th></tr></thead><tbody id="report-stock"></tbody></table></div>
+        <div class="card"><h2>Expiry report</h2><table><thead><tr><th>Medicine</th><th>Expiry</th></tr></thead><tbody id="report-expiry"></tbody></table>
+        <h2 style="margin-top:20px">Sales report</h2><table><thead><tr><th>Bill</th><th>Customer</th><th>Total</th></tr></thead><tbody id="report-sales"></tbody></table></div>
+      </div>
+    </section>
     <!-- SETTINGS -->
     <section class="view" id="view-settings">
       <div class="topbar"><div><h1>Settings</h1><p class="sub">Shop details and app options.</p></div></div>
@@ -133,21 +195,44 @@
 </div>
 <script>
 const SAMPLE=[
- {id:1,name:"Paracetamol 500mg (20 tablets)",price:8,stock:120},
- {id:2,name:"Ibuprofen 400mg (15 tablets)",price:12.5,stock:64},
- {id:3,name:"Vitamin C 1000mg (20 tablets)",price:24,stock:40},
- {id:4,name:"Cough Syrup 100ml",price:18,stock:9},
- {id:5,name:"Antiseptic Cream 30g",price:15,stock:35},
- {id:6,name:"ORS Electrolyte Sachets (6)",price:10,stock:80},
- {id:7,name:"Digital Thermometer",price:35,stock:14},
- {id:8,name:"Hand Sanitizer 250ml",price:9.5,stock:6}
+ {id:1,name:"Paracetamol 500mg (20 tablets)",price:8,stock:120,expiry:'2027-06'},
+ {id:2,name:"Ibuprofen 400mg (15 tablets)",price:12.5,stock:64,expiry:'2027-03'},
+ {id:3,name:"Vitamin C 1000mg (20 tablets)",price:24,stock:40,expiry:'2027-09'},
+ {id:4,name:"Cough Syrup 100ml",price:18,stock:9,expiry:'2027-01'},
+ {id:5,name:"Antiseptic Cream 30g",price:15,stock:35,expiry:'2027-05'},
+ {id:6,name:"ORS Electrolyte Sachets (6)",price:10,stock:80,expiry:'2027-08'},
+ {id:7,name:"Digital Thermometer",price:35,stock:14,expiry:'2028-01'},
+ {id:8,name:"Hand Sanitizer 250ml",price:9.5,stock:6,expiry:'2027-02'}
 ];
 let meds=JSON.parse(localStorage.getItem("mms-meds")||"null")||structuredClone(SAMPLE);
 let bills=JSON.parse(localStorage.getItem("mms-bill-history")||"[]");
 let settings=JSON.parse(localStorage.getItem("mms-settings")||"null")||{shop:"My Medical Shop",vat:5};
 let cart={};
+let customers=JSON.parse(localStorage.getItem("mms-customers")||"null")||[{id:1,name:"Ahmed Khan",phone:"+971 50 123 4567",city:"Dubai"},{id:2,name:"Sara Ali",phone:"+971 55 987 6543",city:"Dubai"}];
+let suppliers=JSON.parse(localStorage.getItem("mms-suppliers")||"null")||[{id:1,name:"Dubai Pharma Supplies",phone:"+971 4 555 0101",city:"Dubai"},{id:2,name:"Gulf Medical Trading",phone:"+971 4 555 0202",city:"Sharjah"}];
+let employees=JSON.parse(localStorage.getItem("mms-employees")||"null")||[{id:1,name:"Jeel Modiya",role:"Admin",phone:"+971 50 113 4522"},{id:2,name:"Priya Nair",role:"Pharmacist",phone:"+971 52 555 0303"}];
+let purchases=JSON.parse(localStorage.getItem("mms-purchases")||"[]");
+function doLogin(){const u=document.getElementById("login-user").value.trim(),pw=document.getElementById("login-pass").value;
+ if((u==="admin"&&pw==="admin")||(u==="pharmacist"&&pw==="pharma")){sessionStorage.setItem("mms-login",u);document.getElementById("login").style.display="none"}
+ else document.getElementById("login-msg").textContent="Invalid username or password. Use demo login shown below."}
+function logout(){sessionStorage.removeItem("mms-login");document.getElementById("login").style.display="flex"}
+if(sessionStorage.getItem("mms-login"))document.getElementById("login").style.display="none";
+function addRecord(kind){
+ const map={customers:["cust-name","cust-phone","cust-city",customers],suppliers:["supp-name","supp-phone","supp-city",suppliers],employees:["emp-name","emp-role","emp-phone",employees]};
+ const [a,b,c,list]=map[kind];const v1=document.getElementById(a).value.trim(),v2=document.getElementById(b).value.trim(),v3=document.getElementById(c).value.trim();
+ if(!v1){alert("Please enter name.");return}
+ if(kind==="employees")list.push({id:Date.now(),name:v1,role:v2||"Staff",phone:v3});else list.push({id:Date.now(),name:v1,phone:v2,city:v3});
+ save();render();alert(v1+" added.");
+}
+function deleteRecord(kind,id){if(kind==="customers")customers=customers.filter(x=>x.id!==id);if(kind==="suppliers")suppliers=suppliers.filter(x=>x.id!==id);if(kind==="employees")employees=employees.filter(x=>x.id!==id);save();render()}
+function addPurchase(){
+ const med=meds.find(m=>m.id==document.getElementById("pur-med").value),qty=Number(document.getElementById("pur-qty").value),supp=document.getElementById("pur-supp").value;
+ if(!med||!(qty>0)){alert("Select medicine and quantity.");return}
+ med.stock+=qty;purchases.push({date:new Date().toLocaleDateString(),medicine:med.name,supplier:supp,qty});save();render();alert("Purchase added. Stock updated.");
+}
+
 const money=n=>"AED "+Number(n).toFixed(2);
-function save(){localStorage.setItem("mms-meds",JSON.stringify(meds));localStorage.setItem("mms-bill-history",JSON.stringify(bills));localStorage.setItem("mms-settings",JSON.stringify(settings))}
+function save(){localStorage.setItem("mms-meds",JSON.stringify(meds));localStorage.setItem("mms-bill-history",JSON.stringify(bills));localStorage.setItem("mms-settings",JSON.stringify(settings));localStorage.setItem("mms-customers",JSON.stringify(customers));localStorage.setItem("mms-suppliers",JSON.stringify(suppliers));localStorage.setItem("mms-employees",JSON.stringify(employees));localStorage.setItem("mms-purchases",JSON.stringify(purchases))}
 function showView(name,btn){
  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
  document.getElementById("view-"+name).classList.add("active");
@@ -179,6 +264,19 @@ function render(){
  document.getElementById("dash-low").innerHTML=low.map(m=>`<tr><td>${m.name}</td><td class="low">${m.stock}</td></tr>`).join("")||'<tr><td colspan="2">All stock is healthy.</td></tr>';
  document.getElementById("dash-bills").innerHTML=bills.slice(-5).reverse().map(b=>`<tr><td>#${b.no}</td><td>${b.customer}</td><td>${money(b.total)}</td></tr>`).join("")||'<tr><td colspan="3">No bills yet. Make your first bill.</td></tr>';
  document.getElementById("all-bills").innerHTML=bills.slice().reverse().map(b=>`<tr><td>#${b.no}</td><td>${b.date}</td><td>${b.customer}</td><td>${b.items}</td><td><b>${money(b.total)}</b></td></tr>`).join("")||'<tr><td colspan="5">No bills yet.</td></tr>';
+ document.getElementById("customers-list").innerHTML=customers.map(x=>`<tr><td>${x.name}</td><td>${x.phone||""}</td><td>${x.city||""}</td><td><button class="btn ghost" onclick="deleteRecord('customers',${x.id})">Delete</button></td></tr>`).join("");
+ document.getElementById("suppliers-list").innerHTML=suppliers.map(x=>`<tr><td>${x.name}</td><td>${x.phone||""}</td><td>${x.city||""}</td><td><button class="btn ghost" onclick="deleteRecord('suppliers',${x.id})">Delete</button></td></tr>`).join("");
+ document.getElementById("employees-list").innerHTML=employees.map(x=>`<tr><td>${x.name}</td><td><span class="pill">${x.role}</span></td><td>${x.phone||""}</td><td><button class="btn ghost" onclick="deleteRecord('employees',${x.id})">Delete</button></td></tr>`).join("");
+ document.getElementById("pur-med").innerHTML=meds.map(m=>`<option value="${m.id}">${m.name}</option>`).join("");
+ document.getElementById("pur-supp").innerHTML=suppliers.map(x=>`<option>${x.name}</option>`).join("");
+ document.getElementById("purchases-list").innerHTML=purchases.slice().reverse().map(x=>`<tr><td>${x.date}</td><td>${x.medicine}</td><td>${x.supplier}</td><td>${x.qty}</td></tr>`).join("")||'<tr><td colspan="4">No purchases yet.</td></tr>';
+ document.getElementById("r-sales").textContent=money(bills.reduce((s,b)=>s+b.total,0));
+ document.getElementById("r-bills").textContent=bills.length;
+ document.getElementById("r-stockvalue").textContent=money(meds.reduce((s,m)=>s+m.price*m.stock,0));
+ document.getElementById("r-low").textContent=meds.filter(m=>m.stock<=10).length;
+ document.getElementById("report-stock").innerHTML=meds.map(m=>`<tr><td>${m.name}</td><td class="${m.stock<=10?'low':'ok'}">${m.stock}</td><td>${money(m.price*m.stock)}</td></tr>`).join("");
+ document.getElementById("report-expiry").innerHTML=meds.slice().sort((a,b)=>(a.expiry||"9999").localeCompare(b.expiry||"9999")).map(m=>`<tr><td>${m.name}</td><td>${m.expiry||"-"}</td></tr>`).join("");
+ document.getElementById("report-sales").innerHTML=bills.slice().reverse().map(b=>`<tr><td>#${b.no}</td><td>${b.customer}</td><td>${money(b.total)}</td></tr>`).join("")||'<tr><td colspan="3">No sales yet.</td></tr>';
  document.getElementById("set-shop").value=settings.shop;
  document.getElementById("set-vat").value=settings.vat;
 }
