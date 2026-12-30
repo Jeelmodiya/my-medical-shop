@@ -4,72 +4,133 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>My Medical Shop — Pharmacy Billing App</title>
-<meta name="description" content="A working pharmacy billing app by Jeel Modiya: medicine catalogue, stock, customer billing and invoice." />
+<meta name="description" content="A working pharmacy billing app by Jeel Modiya: dashboard, medicines, billing, bills history and settings." />
 <style>
-  *{box-sizing:border-box} body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f7f8;color:#14232e}
-  header{padding:28px 20px 10px;max-width:1180px;margin:auto}
-  .eyebrow{color:#2dd4bf;font-weight:800;letter-spacing:.14em;font-size:12px}
-  h1{margin:6px 0;font-size:clamp(38px,7vw,64px)} h1 span{color:#0d9488}
-  .sub{color:#4c6472;max-width:720px;line-height:1.55}
-  main{max-width:1180px;margin:auto;padding:16px 20px 44px;display:grid;grid-template-columns:1.25fr .9fr;gap:18px}
-  @media(max-width:860px){main{grid-template-columns:1fr}}
-  .card{background:#ffffff;border:1px solid #dbe5ea;box-shadow:0 8px 24px rgba(20,60,80,.07);border-radius:18px;padding:18px}
-  h2{margin:0 0 14px;font-size:20px}
-  input,select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #cbd9e0;background:#ffffff;color:#14232e;margin:5px 0 10px}
+  *{box-sizing:border-box} body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#eef3f5;color:#14232e}
+  .app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+  aside{background:#ffffff;border-right:1px solid #dbe5ea;padding:22px 16px;position:sticky;top:0;height:100vh}
+  .logo{font-size:22px;font-weight:800;line-height:1.2}.logo span{color:#0d9488}
+  .logo small{display:block;font-size:11px;letter-spacing:.12em;color:#5c7a89;margin-top:4px}
+  nav{margin-top:26px;display:grid;gap:6px}
+  nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:0;padding:12px 14px;border-radius:12px;font-size:15px;font-weight:700;color:#33505f;cursor:pointer}
+  nav button:hover{background:#eef7f6} nav button.active{background:#0d9488;color:#fff}
+  .side-note{margin-top:26px;font-size:12px;color:#5c7a89;line-height:1.5}
+  main{padding:24px;max-width:1180px;width:100%;margin:auto}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+  h1{margin:0;font-size:30px} .sub{color:#4c6472;margin:5px 0 0}
+  .btn{cursor:pointer;border:0;border-radius:10px;padding:11px 16px;font-weight:800;background:#0d9488;color:#fff}
+  .btn.ghost{background:#fff;color:#14232e;border:1px solid #cbd9e0}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+  .stat{background:#fff;border:1px solid #dbe5ea;border-radius:16px;padding:18px;box-shadow:0 8px 24px rgba(20,60,80,.06)}
+  .stat b{font-size:30px;display:block;color:#0d9488}.stat span{font-size:13px;color:#4c6472}
+  .grid{display:grid;grid-template-columns:1.25fr .9fr;gap:16px}
+  .card{background:#fff;border:1px solid #dbe5ea;border-radius:16px;padding:18px;box-shadow:0 8px 24px rgba(20,60,80,.06);margin-bottom:16px}
+  h2{margin:0 0 14px;font-size:19px}
+  input,select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #cbd9e0;background:#fff;color:#14232e;margin:5px 0 10px}
   label{font-size:13px;color:#4c6472;font-weight:700}
-  button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;font-weight:800;background:#2dd4bf;color:#04211d}
-  button.ghost{background:#ffffff;color:#14232e;border:1px solid #cbd9e0}
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
-  .stat{background:#ffffff;border:1px solid #dbe5ea;box-shadow:0 8px 24px rgba(20,60,80,.07);border-radius:14px;padding:14px;text-align:center}
-  .stat b{font-size:26px;display:block;color:#0d9488}.stat span{font-size:12px;color:#4c6472}
   table{width:100%;border-collapse:collapse;font-size:14px} th,td{text-align:left;padding:9px 6px;border-bottom:1px solid #e3ecf0}
   th{color:#5c7a89;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
-  .low{color:#fda4af;font-weight:800}.ok{color:#5eead4;font-weight:800}
+  .low{color:#e11d48;font-weight:800}.ok{color:#0d9488;font-weight:800}
   .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
-  .total{font-size:18px;line-height:1.8}.total b{color:#0d9488}
-  .invoice{background:#f8fbfc;color:#111;border:1px solid #dbe5ea;border-radius:14px;padding:18px;margin-top:14px;display:none}
-  .invoice table th{color:#555}.invoice table td{border-bottom:1px solid #ddd}
-  .note{color:#5c7a89;font-size:13px;line-height:1.5}
-  a{color:#2dd4bf}
+  .total{font-size:17px;line-height:1.8}.total b{color:#0d9488}
+  .view{display:none}.view.active{display:block}
+  .invoice{background:#f8fbfc;border:1px solid #dbe5ea;border-radius:14px;padding:18px;margin-top:14px;display:none}
+  .note{color:#5c7a89;font-size:13px;line-height:1.5} a{color:#0d9488}
+  .pill{display:inline-block;background:#e6f6f3;color:#0d9488;font-weight:800;border-radius:999px;padding:3px 10px;font-size:12px}
+  @media(max-width:860px){.app{grid-template-columns:1fr}aside{position:static;height:auto}nav{grid-template-columns:repeat(3,1fr)}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}main{padding:16px}}
 </style>
 </head>
 <body>
-<header>
-  <div class="eyebrow">MY MEDICAL SHOP · BY JEEL MODIYA</div>
-  <h1>My Medical <span>Shop</span></h1>
-  <p class="sub">A working pharmacy billing app — search medicines, check stock, build a customer bill with tax, and print the invoice. Try it live, no sign-up needed.</p>
-  <div class="stats">
-    <div class="stat"><b id="s-meds">0</b><span>Medicines</span></div>
-    <div class="stat"><b id="s-stock">0</b><span>Units in stock</span></div>
-    <div class="stat"><b id="s-low">0</b><span>Low stock</span></div>
-    <div class="stat"><b id="s-bills">0</b><span>Bills made</span></div>
-  </div>
-</header>
-<main>
-  <section class="card">
-    <h2>Medicine catalogue</h2>
-    <label>Search medicine</label>
-    <input id="search" placeholder="Type name, e.g. Paracetamol" oninput="render()" />
-    <table><thead><tr><th>Medicine</th><th>Price</th><th>Stock</th><th></th></tr></thead><tbody id="meds"></tbody></table>
-    <h2 style="margin-top:22px">Add medicine</h2>
-    <div class="row"><div><label>Name</label><input id="new-name" placeholder="Medicine name" /></div>
-    <div><label>Price (AED)</label><input id="new-price" type="number" min="0" step="0.5" placeholder="10" /></div>
-    <div><label>Stock</label><input id="new-stock" type="number" min="0" placeholder="50" /></div></div>
-    <button onclick="addMedicine()">Add medicine</button>
-    <button class="ghost" onclick="resetData()">Reset sample data</button>
-    <p class="note">Sample medicines for demo. Your changes are saved in this browser.</p>
-  </section>
-  <section class="card">
-    <h2>Customer bill</h2>
-    <label>Customer name</label><input id="customer" placeholder="Customer name" />
-    <label>Phone</label><input id="phone" placeholder="+971 ..." />
-    <table><thead><tr><th>Item</th><th>Qty</th><th>Amount</th><th></th></tr></thead><tbody id="cart"></tbody></table>
-    <p class="total">Subtotal: <b id="subtotal">AED 0.00</b><br/>VAT 5%: <b id="vat">AED 0.00</b><br/>Total: <b id="grand">AED 0.00</b></p>
-    <div class="row"><button onclick="makeBill()">Generate invoice</button><button class="ghost" onclick="clearCart()">Clear bill</button></div>
-    <div class="invoice" id="invoice"></div>
-    <p class="note">Built by <a href="https://jeel-modiya-portfolio-apz4.vercel.app/">Jeel Modiya</a> · HTML, CSS, JavaScript · SQL/MySQL project concept from my CV, working web demo.</p>
-  </section>
-</main>
+<div class="app">
+  <aside>
+    <div class="logo">My Medical <span>Shop</span><small>PHARMACY BILLING</small></div>
+    <nav>
+      <button data-view="home" class="active" onclick="showView('home',this)">⌂ Home</button>
+      <button data-view="medicines" onclick="showView('medicines',this)">＋ Add Medicine</button>
+      <button data-view="billing" onclick="showView('billing',this)">🧾 New Bill</button>
+      <button data-view="bills" onclick="showView('bills',this)">▤ Bills</button>
+      <button data-view="settings" onclick="showView('settings',this)">⚙ Settings</button>
+    </nav>
+    <p class="side-note">Built by Jeel Modiya.<br/>Sample data for demo. Your changes save in this browser.</p>
+  </aside>
+
+  <main>
+    <!-- HOME / DASHBOARD -->
+    <section class="view active" id="view-home">
+      <div class="topbar"><div><h1>Dashboard</h1><p class="sub">Welcome to <span id="shop-name-1">My Medical Shop</span> — today at a glance.</p></div>
+      <button class="btn" onclick="showView('billing')">＋ New Bill</button></div>
+      <div class="stats">
+        <div class="stat"><b id="s-meds">0</b><span>Medicines</span></div>
+        <div class="stat"><b id="s-stock">0</b><span>Units in stock</span></div>
+        <div class="stat"><b id="s-low">0</b><span>Low stock</span></div>
+        <div class="stat"><b id="s-sales">AED 0</b><span>Total sales</span></div>
+      </div>
+      <div class="grid">
+        <div class="card"><h2>Low stock — order soon</h2><table><thead><tr><th>Medicine</th><th>Stock</th></tr></thead><tbody id="dash-low"></tbody></table></div>
+        <div class="card"><h2>Recent bills</h2><table><thead><tr><th>Bill</th><th>Customer</th><th>Total</th></tr></thead><tbody id="dash-bills"></tbody></table>
+        <p class="note"><a href="#" onclick="showView('bills');return false">See all bills →</a></p></div>
+      </div>
+    </section>
+
+    <!-- MEDICINES -->
+    <section class="view" id="view-medicines">
+      <div class="topbar"><div><h1>Medicines</h1><p class="sub">Search, check stock and add new medicines.</p></div></div>
+      <div class="card">
+        <label>Search medicine</label>
+        <input id="search" placeholder="Type name, e.g. Paracetamol" oninput="render()" />
+        <table><thead><tr><th>Medicine</th><th>Price</th><th>Stock</th><th></th></tr></thead><tbody id="meds"></tbody></table>
+      </div>
+      <div class="card"><h2>Add medicine</h2>
+        <div class="row"><div><label>Name</label><input id="new-name" placeholder="Medicine name" /></div>
+        <div><label>Price (AED)</label><input id="new-price" type="number" min="0" step="0.5" placeholder="10" /></div>
+        <div><label>Stock</label><input id="new-stock" type="number" min="0" placeholder="50" /></div></div>
+        <button class="btn" onclick="addMedicine()">＋ Add medicine</button>
+      </div>
+    </section>
+
+    <!-- BILLING -->
+    <section class="view" id="view-billing">
+      <div class="topbar"><div><h1>New Bill</h1><p class="sub">Add medicines, enter customer, generate invoice.</p></div></div>
+      <div class="grid">
+        <div class="card"><h2>Select medicines</h2>
+          <label>Search medicine</label><input id="search2" placeholder="Type name" oninput="render()" />
+          <table><thead><tr><th>Medicine</th><th>Price</th><th>Stock</th><th></th></tr></thead><tbody id="meds2"></tbody></table>
+        </div>
+        <div class="card"><h2>Customer bill</h2>
+          <label>Customer name</label><input id="customer" placeholder="Customer name" />
+          <label>Phone</label><input id="phone" placeholder="+971 ..." />
+          <table><thead><tr><th>Item</th><th>Qty</th><th>Amount</th><th></th></tr></thead><tbody id="cart"></tbody></table>
+          <p class="total">Subtotal: <b id="subtotal">AED 0.00</b><br/><span id="vat-label">VAT 5%</span>: <b id="vat">AED 0.00</b><br/>Total: <b id="grand">AED 0.00</b></p>
+          <div class="row"><button class="btn" onclick="makeBill()">Generate invoice</button><button class="btn ghost" onclick="clearCart()">Clear bill</button></div>
+          <div class="invoice" id="invoice"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BILLS -->
+    <section class="view" id="view-bills">
+      <div class="topbar"><div><h1>Bills</h1><p class="sub">All invoices made in this app.</p></div>
+      <button class="btn" onclick="showView('billing')">＋ New Bill</button></div>
+      <div class="card"><table><thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Items</th><th>Total</th></tr></thead><tbody id="all-bills"></tbody></table></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="view" id="view-settings">
+      <div class="topbar"><div><h1>Settings</h1><p class="sub">Shop details and app options.</p></div></div>
+      <div class="card">
+        <label>Shop name</label><input id="set-shop" />
+        <label>VAT %</label><input id="set-vat" type="number" min="0" step="0.5" />
+        <button class="btn" onclick="saveSettings()">Save settings</button>
+        <p class="note" id="set-msg"></p>
+      </div>
+      <div class="card"><h2>Data</h2>
+        <button class="btn ghost" onclick="resetData()">Reset sample data</button>
+        <p class="note">Reset brings back the sample medicines and clears bills in this browser.</p>
+        <p class="note">Built by <a href="https://jeel-modiya-portfolio-apz4.vercel.app/">Jeel Modiya</a> · HTML, CSS, JavaScript · SQL/MySQL project concept from my CV, working web demo.</p>
+      </div>
+    </section>
+  </main>
+</div>
 <script>
 const SAMPLE=[
  {id:1,name:"Paracetamol 500mg (20 tablets)",price:8,stock:120},
@@ -82,25 +143,44 @@ const SAMPLE=[
  {id:8,name:"Hand Sanitizer 250ml",price:9.5,stock:6}
 ];
 let meds=JSON.parse(localStorage.getItem("mms-meds")||"null")||structuredClone(SAMPLE);
-let cart={}; let bills=Number(localStorage.getItem("mms-bills")||0);
-const money=n=>"AED "+n.toFixed(2);
-function save(){localStorage.setItem("mms-meds",JSON.stringify(meds));localStorage.setItem("mms-bills",bills)}
-function render(){
- const q=document.getElementById("search").value.toLowerCase();
- document.getElementById("meds").innerHTML=meds.filter(m=>m.name.toLowerCase().includes(q)).map(m=>
+let bills=JSON.parse(localStorage.getItem("mms-bill-history")||"[]");
+let settings=JSON.parse(localStorage.getItem("mms-settings")||"null")||{shop:"My Medical Shop",vat:5};
+let cart={};
+const money=n=>"AED "+Number(n).toFixed(2);
+function save(){localStorage.setItem("mms-meds",JSON.stringify(meds));localStorage.setItem("mms-bill-history",JSON.stringify(bills));localStorage.setItem("mms-settings",JSON.stringify(settings))}
+function showView(name,btn){
+ document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+ document.getElementById("view-"+name).classList.add("active");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
+ window.scrollTo(0,0);
+}
+function medRows(q){
+ return meds.filter(m=>m.name.toLowerCase().includes(q)).map(m=>
   `<tr><td>${m.name}</td><td>${money(m.price)}</td><td class="${m.stock<=10?'low':'ok'}">${m.stock}${m.stock<=10?' · Low':''}</td>
-   <td><button onclick="addToCart(${m.id})" ${m.stock===0?'disabled':''}>Add</button></td></tr>`).join("")||'<tr><td colspan="4">No medicine found.</td></tr>';
+   <td><button class="btn" onclick="addToCart(${m.id})" ${m.stock===0?'disabled':''}>Add</button></td></tr>`).join("")||'<tr><td colspan="4">No medicine found.</td></tr>';
+}
+function render(){
+ document.getElementById("meds").innerHTML=medRows(document.getElementById("search").value.toLowerCase());
+ document.getElementById("meds2").innerHTML=medRows(document.getElementById("search2").value.toLowerCase());
  const items=Object.entries(cart);
  document.getElementById("cart").innerHTML=items.map(([id,qty])=>{const m=meds.find(x=>x.id==id);
-  return `<tr><td>${m.name}</td><td><button class="ghost" onclick="changeQty(${id},-1)">−</button> ${qty} <button class="ghost" onclick="changeQty(${id},1)">+</button></td><td>${money(m.price*qty)}</td><td><button class="ghost" onclick="removeItem(${id})">×</button></td></tr>`}).join("")||'<tr><td colspan="4">Bill is empty. Add a medicine.</td></tr>';
- const sub=items.reduce((s,[id,qty])=>s+meds.find(x=>x.id==id).price*qty,0);
+  return `<tr><td>${m.name}</td><td><button class="btn ghost" onclick="changeQty(${id},-1)">−</button> ${qty} <button class="btn ghost" onclick="changeQty(${id},1)">+</button></td><td>${money(m.price*qty)}</td><td><button class="btn ghost" onclick="removeItem(${id})">×</button></td></tr>`}).join("")||'<tr><td colspan="4">Bill is empty. Add a medicine.</td></tr>';
+ const sub=items.reduce((s,[id,qty])=>s+meds.find(x=>x.id==id).price*qty,0), vat=sub*settings.vat/100;
+ document.getElementById("vat-label").textContent="VAT "+settings.vat+"%";
  document.getElementById("subtotal").textContent=money(sub);
- document.getElementById("vat").textContent=money(sub*0.05);
- document.getElementById("grand").textContent=money(sub*1.05);
+ document.getElementById("vat").textContent=money(vat);
+ document.getElementById("grand").textContent=money(sub+vat);
  document.getElementById("s-meds").textContent=meds.length;
  document.getElementById("s-stock").textContent=meds.reduce((s,m)=>s+m.stock,0);
  document.getElementById("s-low").textContent=meds.filter(m=>m.stock<=10).length;
- document.getElementById("s-bills").textContent=bills;
+ document.getElementById("s-sales").textContent=money(bills.reduce((s,b)=>s+b.total,0));
+ document.getElementById("shop-name-1").textContent=settings.shop;
+ const low=meds.filter(m=>m.stock<=10);
+ document.getElementById("dash-low").innerHTML=low.map(m=>`<tr><td>${m.name}</td><td class="low">${m.stock}</td></tr>`).join("")||'<tr><td colspan="2">All stock is healthy.</td></tr>';
+ document.getElementById("dash-bills").innerHTML=bills.slice(-5).reverse().map(b=>`<tr><td>#${b.no}</td><td>${b.customer}</td><td>${money(b.total)}</td></tr>`).join("")||'<tr><td colspan="3">No bills yet. Make your first bill.</td></tr>';
+ document.getElementById("all-bills").innerHTML=bills.slice().reverse().map(b=>`<tr><td>#${b.no}</td><td>${b.date}</td><td>${b.customer}</td><td>${b.items}</td><td><b>${money(b.total)}</b></td></tr>`).join("")||'<tr><td colspan="5">No bills yet.</td></tr>';
+ document.getElementById("set-shop").value=settings.shop;
+ document.getElementById("set-vat").value=settings.vat;
 }
 function addToCart(id){const m=meds.find(x=>x.id===id); if((cart[id]||0)>=m.stock){alert("Not enough stock for "+m.name);return} cart[id]=(cart[id]||0)+1; render()}
 function changeQty(id,d){const m=meds.find(x=>x.id===id); cart[id]=(cart[id]||0)+d; if(cart[id]<=0)delete cart[id]; if(cart[id]>m.stock)cart[id]=m.stock; render()}
@@ -111,19 +191,27 @@ function addMedicine(){
  if(!name||!(price>0)||!(stock>=0)){alert("Please enter medicine name, price and stock.");return}
  meds.push({id:Date.now(),name,price,stock}); save(); render();
  document.getElementById("new-name").value="";document.getElementById("new-price").value="";document.getElementById("new-stock").value="";
+ alert(name+" added to medicines.");
 }
-function resetData(){meds=structuredClone(SAMPLE);cart={};save();render()}
+function saveSettings(){
+ settings.shop=document.getElementById("set-shop").value.trim()||"My Medical Shop";
+ settings.vat=Number(document.getElementById("set-vat").value)||0;
+ save(); render(); document.getElementById("set-msg").textContent="Settings saved.";
+}
+function resetData(){if(!confirm("Reset sample data and clear bills?"))return; meds=structuredClone(SAMPLE);bills=[];cart={};save();render();showView("home")}
 function makeBill(){
  const items=Object.entries(cart); if(!items.length){alert("Add at least one medicine to the bill.");return}
  const customer=document.getElementById("customer").value.trim()||"Walk-in customer";
  const phone=document.getElementById("phone").value.trim();
- let sub=0; const rows=items.map(([id,qty])=>{const m=meds.find(x=>x.id==id); sub+=m.price*qty; m.stock-=qty;
+ let sub=0,count=0; const rows=items.map(([id,qty])=>{const m=meds.find(x=>x.id==id); sub+=m.price*qty; count+=qty; m.stock-=qty;
   return `<tr><td>${m.name}</td><td>${qty}</td><td>${money(m.price)}</td><td>${money(m.price*qty)}</td></tr>`}).join("");
- bills++; const inv=document.getElementById("invoice");
- inv.innerHTML=`<h2>My Medical Shop</h2><p>Invoice #${1000+bills} · ${new Date().toLocaleString()}<br/>Customer: <b>${customer}</b>${phone?" · "+phone:""}</p>
+ const vat=sub*settings.vat/100,total=sub+vat,no=1001+bills.length,date=new Date().toLocaleString();
+ bills.push({no,customer,date,items:count,total});
+ const inv=document.getElementById("invoice");
+ inv.innerHTML=`<h2>${settings.shop}</h2><p>Invoice #${no} · ${date}<br/>Customer: <b>${customer}</b>${phone?" · "+phone:""}</p>
  <table><thead><tr><th>Medicine</th><th>Qty</th><th>Price</th><th>Amount</th></tr></thead><tbody>${rows}</tbody></table>
- <p>Subtotal: ${money(sub)}<br/>VAT 5%: ${money(sub*0.05)}<br/><b>Total: ${money(sub*1.05)}</b></p>
- <button onclick="window.print()">Print invoice</button> <p>Thank you. Get well soon!</p>`;
+ <p>Subtotal: ${money(sub)}<br/>VAT ${settings.vat}%: ${money(vat)}<br/><b>Total: ${money(total)}</b></p>
+ <button class="btn" onclick="window.print()">Print invoice</button> <p>Thank you. Get well soon!</p>`;
  inv.style.display="block"; cart={}; save(); render();
 }
 render();

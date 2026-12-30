@@ -12,6 +12,10 @@ No sign-up needed. Search a medicine, add it to the bill, enter the customer nam
 
 ## Features
 
+- Dashboard home: medicines, stock, low stock, total sales, recent bills
+- Side menu like a real app: Home, Add Medicine, New Bill, Bills, Settings
+- Bills history page and settings for shop name and VAT %
+
 - Medicine catalogue with search, price and live stock
 - Low-stock warning when stock is 10 or less
 - Add new medicines with price and stock
