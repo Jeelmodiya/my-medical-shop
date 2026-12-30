@@ -205,6 +205,7 @@ const SAMPLE=[
  {id:8,name:"Hand Sanitizer 250ml",price:9.5,stock:6,expiry:'2027-02'}
 ];
 let meds=JSON.parse(localStorage.getItem("mms-meds")||"null")||structuredClone(SAMPLE);
+meds.forEach(m=>{const d=SAMPLE.find(x=>x.id===m.id);if(d&&!m.expiry)m.expiry=d.expiry});
 let bills=JSON.parse(localStorage.getItem("mms-bill-history")||"[]");
 let settings=JSON.parse(localStorage.getItem("mms-settings")||"null")||{shop:"My Medical Shop",vat:5};
 let cart={};
